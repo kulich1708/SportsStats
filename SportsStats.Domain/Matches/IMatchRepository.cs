@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SportsStats.Domain.Tournaments.Rules;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -16,6 +17,7 @@ namespace SportsStats.Domain.Matches
 		public Task<List<Match>> GetScheduleByTeamAsync(int teamId, int page, int pageSize);
 		public Task<List<Match>> GetFinishedByTournamentAsync(int tournamentId, int page, int pageSize);
 		public Task<List<Match>> GetScheduleByTournamentAsync(int tournamentId, int page, int pageSize);
+		public Task<TournamentRules> GetRulesByIdAsync(int id);
 
 
 		public Task<int> GetUnfinishedMatchCountAsync(int tournamentId);

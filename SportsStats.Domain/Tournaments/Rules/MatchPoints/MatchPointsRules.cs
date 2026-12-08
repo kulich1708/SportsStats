@@ -68,10 +68,10 @@ namespace SportsStats.Domain.Tournaments.Rules.MatchPoints
 			return new(
 				winPoints: 2,
 				lossPoints: 0,
-				otWinPoints: 1,
-				otLossPoints: 0,
-				shootoutWinPoints: 1,
-				shootoutLossPoints: 0);
+				otWinPoints: 2,
+				otLossPoints: 1,
+				shootoutWinPoints: 2,
+				shootoutLossPoints: 1);
 		}
 	}
 }

@@ -1,10 +1,10 @@
 using SportsStats.Application.Matches.DTOs.Responses;
 using SportsStats.Application.Players;
 using SportsStats.Application.Teams;
-using SportsStats.Application.Teams.DTOs.Responses;
+using SportsStats.Application.Tournaments.DTOs.Shared;
 using SportsStats.Application.Tournaments.Mappers;
+using SportsStats.Application.Tournaments.Mappers.Rules;
 using SportsStats.Domain.Matches;
-using SportsStats.Domain.Players;
 using SportsStats.Domain.Teams;
 using SportsStats.Domain.Tournaments;
 using System;
@@ -76,6 +76,18 @@ namespace SportsStats.Application.Matches
 		{
 			var match = await _matchRepository.GetByIdAsync(matchId);
 			return match.IsMatchFinished();
+		}
+		public async Task<MatchShortDTO> GetShortByIdAsync(int matchId)
+		{
+			var match = await _matchRepository.GetByIdAsync(matchId);
+			List<int> teamIds = [match.HomeTeam.Id, match.AwayTeam.Id];
+			var teams = await _teamRepository.GetByIdAsync(teamIds);
+			var teamsDTO = teams.Select(TeamMapper.ToDTO).ToDictionary(t => t.Id);
+			return MatchMapper.ToDTO(match, teamsDTO[match.HomeTeam.Id], teamsDTO[match.AwayTeam.Id]);
+		}
+		public async Task<TournamentRulesDTO> GetRulesByIdAsync(int matchId)
+		{
+			return MatchRulesMapper.ToDTO(await _matchRepository.GetRulesByIdAsync(matchId));
 		}
 	}
 }
