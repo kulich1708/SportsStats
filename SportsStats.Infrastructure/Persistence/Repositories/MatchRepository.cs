@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SportsStats.Domain.Matches;
 using SportsStats.Domain.Shared;
+using SportsStats.Domain.Tournaments.Rules;
 using SportsStats.Infrastructure.Persistence.DbContexts;
 using System;
 using System.Collections.Generic;
@@ -95,6 +96,10 @@ namespace SportsStats.Infrastructure.Persistence.Repositories
 				.Skip((page - 1) * pageSize)
 				.Take(pageSize)
 				.ToListAsync();
+		}
+		public async Task<TournamentRules> GetRulesByIdAsync(int matchId)
+		{
+			return (await _context.Matches.FirstAsync(m => m.Id == matchId)).Rules;
 		}
 	}
 }

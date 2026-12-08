@@ -5,6 +5,7 @@ using SportsStats.Application.Matches;
 using SportsStats.Application.Players;
 using SportsStats.Application.Statistics;
 using SportsStats.Application.Teams;
+using SportsStats.Application.TeamsStatistics;
 using SportsStats.Application.Tournaments;
 using SportsStats.Domain.Common;
 using SportsStats.Domain.Matches;
@@ -29,6 +30,10 @@ public static class DependencyInjection
 		services.AddDbContext<AppDbContext>(options =>
 			options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
+		services.AddMediatR(cfg =>
+		{
+			cfg.RegisterServicesFromAssembly(typeof(MatchFinishHandler).Assembly);
+		});
 		// Repositories
 		services.AddScoped<ITournamentRepository, TournamentRepository>();
 		services.AddScoped<ITeamRepository, TeamRepository>();

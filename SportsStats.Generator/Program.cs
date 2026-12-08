@@ -21,18 +21,24 @@ namespace SportsStats.ConsoleApp
 			string baseDir = AppDomain.CurrentDomain.BaseDirectory;
 			var appSettingsPath = Path.Combine(baseDir, "appsettings.json");
 
-			var configurationBuilder = new ConfigurationBuilder()
-				.AddEnvironmentVariables();
+			var configurationBuilder = new ConfigurationBuilder();
 
 			if (File.Exists(appSettingsPath))
 			{
-				configurationBuilder.AddJsonFile(appSettingsPath, optional: true, reloadOnChange: false);
+				configurationBuilder.AddJsonFile(
+					appSettingsPath,
+					optional: true,
+					reloadOnChange: false
+				);
 			}
+
+			configurationBuilder.AddEnvironmentVariables();
 
 			var configuration = configurationBuilder.Build();
 
 			var services = new ServiceCollection();
 
+			services.AddLogging();
 			services.AddSportsStatsCore(configuration);
 			services.AddScoped<AllGenerator>();
 			services.AddScoped<PlayersGenerator>();

@@ -24,11 +24,21 @@ namespace ConsoleApp.Matches
 			int matchId = await _matchLifecycleService.CreateAsync(tournamentId, homeTeamId, awayTeamId, scheduleAt);
 
 			await GenerateMatchRosterAsync(matchId, homeTeamId, awayTeamId);
-			await _matchLifecycleService.StartAsync(matchId, scheduleAt);
-			await _goalsGenerator.GenerateGoalsAsync(matchId);
+			await _matchLifecycleService.StartAsync(matchId);
 
-			//if (!await _matchQueriesHandler.IsFinished(matchId))
-			//	await _matchFinishService.FinishAsync(matchId, scheduleAt.AddHours(2).AddMinutes(30));
+			bool matchIsFinished = await _matchQueriesHandler.IsFinished(matchId);
+			int period = 0;
+			while (!matchIsFinished)
+			{
+				if (period != 0)
+					await _matchLifecycleService.StartPeriodAsync(matchId);
+				await _goalsGenerator.GenerateGoalsAsync(matchId, period);
+				matchIsFinished = await _matchQueriesHandler.IsFinished(matchId);
+				if (!matchIsFinished)
+					await _matchLifecycleService.FinishPeriodAsync(matchId);
+				matchIsFinished = await _matchQueriesHandler.IsFinished(matchId);
+				period++;
+			}
 
 			return matchId;
 		}

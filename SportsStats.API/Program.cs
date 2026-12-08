@@ -1,7 +1,7 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using SportsStats.API.Middleware;
-using SportsStats.Application.TeamsStatistics;
 using SportsStats.Infrastructure;
 using SportsStats.Infrastructure.Persistence.DbContexts;
 using System.Reflection;
@@ -25,17 +25,9 @@ namespace SportsStats.API
 		{
 			var services = builder.Services;
 
-			//services.AddControllers()
-			//	.AddJsonOptions(options =>
-			//	{
-			//		options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-			//	});
-
-
-			services.AddDbContext<AppDbContext>(options =>
-				options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-			);
 			services.AddSportsStatsCore(builder.Configuration);
+
+			services.AddHealthChecks();
 
 			services.AddControllers();
 			services.AddEndpointsApiExplorer();
@@ -51,8 +43,7 @@ namespace SportsStats.API
 				{
 					Title = "Sports Stats API",
 					Version = version,
-
-					Description = "API бэкенда хоккейной статисктики"
+					Description = "API бэкенда хоккейной статистики"
 				});
 
 				var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -63,15 +54,12 @@ namespace SportsStats.API
 					options.IncludeXmlComments(xmlPath);
 				}
 			});
-			services.AddMediatR(cfg =>
-			{
-				cfg.RegisterServicesFromAssembly(typeof(MatchFinishHandler).Assembly);
-			});
 		}
 
 		private static async Task ConfigureMiddleware(WebApplication app)
 		{
 			using var scope = app.Services.CreateScope();
+
 			var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 			await db.Database.MigrateAsync();
 
@@ -90,15 +78,19 @@ namespace SportsStats.API
 
 				options.RoutePrefix = "swagger";
 			});
-			app.UseMiddleware<GlobalExceptionHandler>();
 
+			app.UseMiddleware<GlobalExceptionHandler>();
 
 			app.UseDefaultFiles();
 			app.UseStaticFiles();
 
 			app.UseHttpsRedirection();
 			app.UseAuthorization();
+
 			app.MapControllers();
+
+			app.MapHealthChecks("/health");
+
 			app.MapFallbackToFile("index.html");
 		}
 	}
