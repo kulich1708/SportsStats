@@ -1,10 +1,6 @@
 services:
   db:
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-    restart: unless-stopped
+    mem_limit: 384m
     command: >
       postgres
       -c shared_buffers=64MB
@@ -13,8 +9,7 @@ services:
       -c max_connections=20
       -c effective_cache_size=128MB
       -c wal_buffers=4MB
-      -c checkpoint_timeout=15min
-      -c checkpoint_completion_target=0.9
+    shm_size: 128mb
     logging:
       driver: json-file
       options:
@@ -22,14 +17,10 @@ services:
         max-file: "3"
 
   sports-stats-api:
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-    restart: unless-stopped
+    mem_limit: 320m
     environment:
-      DOTNET_gcServer: "0"
-      DOTNET_GCHeapHardLimit: "0x10000000"
+      - DOTNET_gcServer=0
+      - DOTNET_GCHeapHardLimit=0x10000000
     logging:
       driver: json-file
       options:
@@ -37,8 +28,18 @@ services:
         max-file: "3"
 
   sports-stats-generator:
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-    restart: "no"
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+    mem_limit: 256m
